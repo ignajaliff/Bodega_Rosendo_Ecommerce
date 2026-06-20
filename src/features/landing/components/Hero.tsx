@@ -1,26 +1,25 @@
 import Link from "next/link";
 import { ArrowRight, Star } from "lucide-react";
+import { HeroImagen } from "./HeroImagen";
 
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
-      {/*
-        Slot para la imagen real del hero (la pintura del jinete criollo):
-        descomentar y colocar el archivo en /public/hero.jpg
-        <Image src="/hero.jpg" alt="" fill priority sizes="100vw"
-          className="absolute inset-0 -z-10 object-cover opacity-60" />
-      */}
+    <section
+      data-hero
+      className="relative isolate overflow-hidden bg-ink text-ink-foreground"
+    >
+      <HeroImagen />
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_72%_10%,var(--gold),transparent_60%)] opacity-[0.14]"
       />
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(55%_65%_at_6%_98%,var(--primary),transparent_55%)] opacity-50"
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/70 via-ink/20 to-transparent"
       />
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/40 to-transparent"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/60 via-transparent to-transparent"
       />
 
       <div className="mx-auto flex w-full max-w-6xl flex-col justify-center px-4 py-24 sm:px-6 lg:min-h-[88vh] lg:py-32">

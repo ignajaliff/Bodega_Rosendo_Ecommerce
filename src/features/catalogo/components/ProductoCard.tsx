@@ -25,7 +25,7 @@ export function ProductoCard({ producto }: ProductoCardProps) {
             alt={producto.nombre}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-contain p-6 transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex size-full items-center justify-center">

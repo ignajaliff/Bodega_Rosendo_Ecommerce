@@ -1,13 +1,22 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { CosechaBurst, type ElementoCosecha } from "./CosechaBurst";
 
 type Linea = {
   nombre: string;
   slug: string;
   etiqueta: string;
   descripcion: string;
-  imagen: string;
+  // Foto de la botella. Vacío = sin imagen (se muestra un placeholder).
+  imagen?: string;
+  // Funde el fondo blanco de la foto con el fondo de la sección (mix-blend).
+  quitarFondo?: boolean;
+  // Ajuste fino de tamaño para emparejar botellas con distinto encuadre
+  // (clase Tailwind de escala/altura aplicada a la imagen).
+  ajuste?: string;
+  // Elemento representativo que "explota" detrás de la botella al hover.
+  elemento: ElementoCosecha;
 };
 
 // Copy provisional por línea — refinar con la descripción real de cada gama.
@@ -18,7 +27,10 @@ const LINEAS: Linea[] = [
     etiqueta: "Línea insignia",
     descripcion:
       "Malbec Barrel Select de guarda y cortes de autor que expresan el terroir de Maipú.",
-    imagen: "/linea-don-rosendo.png",
+    imagen: "/botella-don-rosendo.png",
+    // PNG muy alto/fino (284×1024): la botella ya llena el alto.
+    ajuste: "scale-100",
+    elemento: "tierra",
   },
   {
     nombre: "Doña Fina",
@@ -26,7 +38,10 @@ const LINEAS: Linea[] = [
     etiqueta: "Elegante",
     descripcion:
       "Malbec Reserva frutado y equilibrado, pensado para disfrutar y compartir.",
-    imagen: "/linea-dona-fina.png",
+    imagen: "/botella-dona-fina.png",
+    quitarFondo: true,
+    ajuste: "scale-[1.06]",
+    elemento: "petalos",
   },
   {
     nombre: "Jamaaz",
@@ -34,7 +49,10 @@ const LINEAS: Linea[] = [
     etiqueta: "Audaz",
     descripcion:
       "Un Gran Blend de carácter para quienes nunca dejan de experimentar.",
-    imagen: "/linea-jamaaz.png",
+    imagen: "/botella-jamaaz.png",
+    quitarFondo: true,
+    ajuste: "scale-[1.04]",
+    elemento: "chispas",
   },
   {
     nombre: "Picabuey",
@@ -42,7 +60,9 @@ const LINEAS: Linea[] = [
     etiqueta: "Auténtica",
     descripcion:
       "Malbec Reserve fresco y genuino, con el espíritu de la tierra mendocina.",
-    imagen: "/linea-picabuey.png",
+    imagen: "/botella-picabuey.webp",
+    ajuste: "scale-[1.02]",
+    elemento: "plumas",
   },
 ];
 
@@ -63,31 +83,53 @@ export function WineLines() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="group/grid mt-16 grid items-end gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {LINEAS.map((linea) => (
             <Link
               key={linea.nombre}
               href={`/productos?categoria=${linea.slug}`}
-              className="group flex flex-col overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+              className="group relative flex flex-col text-center transition-all duration-500 ease-out hover:z-20 group-hover/grid:opacity-45 hover:!opacity-100 hover:scale-[1.18]"
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
-                <Image
-                  src={linea.imagen}
-                  alt={`Etiqueta de la línea ${linea.nombre}`}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+              <div className="relative h-80 w-full">
+                {/* Spotlight / halo tenue que se enciende detrás al hover */}
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 top-1/4 -z-10 rounded-full bg-[radial-gradient(60%_55%_at_50%_60%,var(--gold)_0%,transparent_70%)] opacity-0 blur-2xl transition-opacity duration-500 ease-out group-hover:opacity-25"
                 />
-                <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-[0.65rem] font-medium uppercase tracking-widest text-gold backdrop-blur-sm">
-                  {linea.etiqueta}
-                </span>
+                {/* Explosión del elemento representativo de la línea */}
+                <CosechaBurst tipo={linea.elemento} />
+                {linea.imagen ? (
+                  <Image
+                    src={linea.imagen}
+                    alt={`Botella de la línea ${linea.nombre}`}
+                    fill
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    className={`origin-bottom object-contain object-bottom transition-all duration-500 ease-out group-hover:-translate-y-2 ${
+                      linea.ajuste ?? ""
+                    } ${
+                      linea.quitarFondo
+                        ? "mix-blend-multiply"
+                        : "drop-shadow-md group-hover:drop-shadow-[0_20px_28px_rgba(0,0,0,0.28)]"
+                    }`}
+                  />
+                ) : (
+                  // Placeholder cuando aún no hay foto de la botella.
+                  <div className="absolute inset-x-0 bottom-0 top-1/4 flex items-center justify-center rounded-2xl border border-dashed border-border bg-secondary/60 transition-all duration-500 ease-out group-hover:-translate-y-2">
+                    <span className="font-heading text-5xl font-semibold text-muted-foreground/60">
+                      {linea.nombre.charAt(0)}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="font-heading text-2xl font-semibold leading-tight">
+              <div className="mt-6 flex flex-col items-center">
+                <p className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-primary">
+                  {linea.etiqueta}
+                </p>
+                <h3 className="mt-1.5 font-heading text-2xl font-semibold leading-tight">
                   {linea.nombre}
                 </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
                   {linea.descripcion}
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary">

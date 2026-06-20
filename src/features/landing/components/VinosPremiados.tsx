@@ -1,13 +1,53 @@
-import { getProductosPremiados } from "@/features/catalogo/queries";
-import { ProductoCard } from "@/features/catalogo/components/ProductoCard";
+// Vinos premiados — scroll storytelling: las botellas están apiladas y
+// centradas; al hacer scroll y quedar cada vino a la altura de la pantalla, la
+// botella se desplaza a la izquierda y su info (imagen + texto) aparece a la
+// derecha.
 
-export async function VinosPremiados() {
-  const premiados = await getProductosPremiados(3);
-  if (premiados.length === 0) return null;
+import { VinoScroll } from "./VinoPremiadoCards";
 
+type Vino = {
+  nombre: string;
+  varietal: string;
+  imagen: string;
+  paisaje: string;
+  descripcion: string;
+  distinciones: string[];
+};
+
+const VINOS: Vino[] = [
+  {
+    nombre: "Gran Corte",
+    varietal: "Estate · Argentina",
+    imagen: "/premiado-rosendo.png",
+    paisaje: "/paisaje-bodega-1.jpg",
+    descripcion:
+      "El corte insignia de la bodega: un blend de autor, complejo y profundo, catado a ciegas por los paladares más exigentes del mundo.",
+    distinciones: ["92 pts · A. Larsson", "94 pts · G. & Gaillard", "90 pts · R. Parker"],
+  },
+  {
+    nombre: "Special Selection",
+    varietal: "Malbec · Argentina",
+    imagen: "/premiado-rosendo.png",
+    paisaje: "/paisaje-bodega-2.jpg",
+    descripcion:
+      "Una selección especial de Malbec: fresca, frutada y con identidad mendocina. Equilibrio y carácter en cada copa.",
+    distinciones: ["92 pts · G. & Gaillard", "90 pts · S. Tanzer's"],
+  },
+  {
+    nombre: "Barrel Select",
+    varietal: "Malbec · 1100 msnm",
+    imagen: "/premiado-rosendo.png",
+    paisaje: "/paisaje-bodega-3.jpg",
+    descripcion:
+      "Malbec de altura criado en barrica. Fruta madura, taninos pulidos y una boca larga y elegante que expresa el terroir de Maipú.",
+    distinciones: ["96 pts · Oinus", "94 pts · A. Larsson", "91 pts · J. Suckling"],
+  },
+];
+
+export function VinosPremiados() {
   return (
-    <section id="premiados" className="scroll-mt-16 border-y bg-secondary/40">
-      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+    <section id="premiados" className="scroll-mt-16 bg-secondary/40">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-20 sm:px-6 lg:pt-28">
         <div className="max-w-2xl">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
             Vinos Premiados
@@ -16,17 +56,19 @@ export async function VinosPremiados() {
             Los más distinguidos de la bodega
           </h2>
           <p className="mt-4 text-pretty text-lg text-muted-foreground">
-            Etiquetas reconocidas por su carácter y calidad. Entrá a cada una
-            para conocerla y sumarla a tu pedido.
+            Reconocidos por los paladares más exigentes del mundo.
           </p>
         </div>
+      </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {premiados.map((producto) => (
-            <ProductoCard key={producto.id} producto={producto} />
-          ))}
-        </div>
+      {/* Cada vino ocupa su propio bloque de scroll */}
+      <div>
+        {VINOS.map((v, i) => (
+          <VinoScroll key={v.nombre} vino={v} indice={i} />
+        ))}
       </div>
     </section>
   );
 }
+
+export type { Vino };

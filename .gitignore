@@ -40,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code
+.claude/
+
+# Assets fuente sueltos en la raíz (originales; las copias usadas viven en public/)
+/imagen_*
+/Foto-de-Tapa-*.webp
+/mapa_global*.html
+/mapa_global_azul.html

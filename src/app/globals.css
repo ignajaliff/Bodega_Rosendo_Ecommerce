@@ -164,3 +164,41 @@
     @apply font-heading;
   }
 }
+
+/* ── Cosecha sutil (WineLines / CosechaBurst) ─────────────────────────────
+   Pocas hojas/partículas en tonos de marca que brotan apenas desde detrás de
+   la botella al hover. Tenue y contenido: acento editorial, no fuego artificial. */
+@keyframes cosecha-fly {
+  0% {
+    transform: translate(-50%, -50%) translate(0, 0) scale(0.4)
+      rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1)
+      rotate(var(--rot, 0deg));
+    opacity: var(--max-op, 0.6);
+  }
+}
+
+.cosecha-particula {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+}
+
+.group:hover .cosecha-particula {
+  animation: cosecha-fly 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .cosecha-particula {
+    animation: none;
+    opacity: var(--max-op, 0.6);
+    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1)
+      rotate(var(--rot, 0deg));
+  }
+}

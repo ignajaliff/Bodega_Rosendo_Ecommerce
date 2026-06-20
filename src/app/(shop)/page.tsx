@@ -3,8 +3,8 @@ import { TrustBar } from "@/features/landing/components/TrustBar";
 import { WineLines } from "@/features/landing/components/WineLines";
 import { Historia } from "@/features/landing/components/Historia";
 import { Distinciones } from "@/features/landing/components/Distinciones";
+import { MapaBodegas } from "@/features/landing/components/MapaBodegas";
 import { VinosPremiados } from "@/features/landing/components/VinosPremiados";
-import { CtaFinal } from "@/features/landing/components/CtaFinal";
 
 export const revalidate = 3600;
 
@@ -17,7 +17,7 @@ export default function HomePage() {
       <VinosPremiados />
       <Historia />
       <Distinciones />
-      <CtaFinal />
+      <MapaBodegas />
     </>
   );
 }

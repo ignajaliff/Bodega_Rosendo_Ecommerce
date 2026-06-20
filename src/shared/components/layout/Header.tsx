@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShoppingBag } from "lucide-react";
@@ -13,8 +16,47 @@ const NAV_DERECHA = [
 ] as const;
 
 export function Header() {
+  // hayHero: solo la landing tiene un Hero a pantalla bajo el header. En el
+  // resto de las páginas el header debe ser sólido desde el inicio (y no flotar
+  // transparente sobre fondo claro).
+  const [hayHero, setHayHero] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>("[data-hero]");
+    setHayHero(!!hero);
+
+    const onScroll = () => {
+      // Sin Hero → siempre sólido. Con Hero → transparente hasta pasarlo.
+      if (!hero) {
+        setScrolled(true);
+        return;
+      }
+      setScrolled(window.scrollY > hero.offsetHeight - 64);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // Con Hero: fixed (flota sobre el Hero). Sin Hero: sticky (reserva su espacio,
+  // así no tapa el contenido de la página).
+  const solido = scrolled || !hayHero;
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-ink text-ink-foreground">
+    <header
+      className={`top-0 z-50 w-full text-ink-foreground transition-colors duration-300 ${
+        hayHero ? "fixed" : "sticky"
+      } ${
+        solido
+          ? "border-b border-white/10 bg-ink shadow-lg shadow-ink/20"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
       <div className="mx-auto grid h-16 w-full max-w-6xl grid-cols-3 items-center px-4 sm:px-6">
         <nav
           aria-label="Navegación izquierda"
