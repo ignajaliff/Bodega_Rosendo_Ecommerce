@@ -166,42 +166,6 @@
   }
 }
 
-/* ── Header transparente → sólido al scrollear, SIN JavaScript ──
-   Usa scroll-driven animations (animation-timeline: scroll()), soportado en
-   Chrome y Safari iOS modernos. El header arranca transparente sobre el Hero y
-   en los primeros 80px de scroll se vuelve sólido (bg-ink). Como es CSS puro,
-   funciona aunque el JS del cliente no corra. */
-@keyframes header-solidify {
-  to {
-    background-color: var(--ink);
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 10px 15px -3px color-mix(in oklch, var(--ink) 20%, transparent);
-  }
-}
-
-.site-header-hero {
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
-}
-
-@supports (animation-timeline: scroll()) {
-  .site-header-hero {
-    animation: header-solidify linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 90px;
-  }
-}
-
-/* Fallback para navegadores sin scroll-timeline: header siempre sólido (mejor
-   que quedar transparente para siempre sobre fondo claro). */
-@supports not (animation-timeline: scroll()) {
-  .site-header-hero {
-    background-color: var(--ink);
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 10px 15px -3px color-mix(in oklch, var(--ink) 20%, transparent);
-  }
-}
-
 /* ── Aparición al scrollear de TODO el contenido de la landing, SIN JavaScript ──
    Cada título, párrafo, imagen y tarjeta dentro de las secciones aparece con un
    fade + leve subida cuando entra en el viewport. Usa animation-timeline: view()

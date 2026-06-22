@@ -89,15 +89,15 @@ export default async function ProductoPage({
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[0.85fr_1fr]">
         {/* Foto: queda fija arriba a la izquierda (sticky en desktop) */}
-        <div className="relative mx-auto flex aspect-[3/4] w-full max-w-xs items-center justify-center overflow-hidden rounded-xl bg-secondary/40 lg:sticky lg:top-24">
+        <div className="relative mx-auto flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-xl bg-secondary/40 lg:sticky lg:top-24">
           {producto.imagen_url ? (
             <Image
               src={producto.imagen_url}
               alt={producto.nombre}
               fill
               priority
-              sizes="(min-width: 1024px) 33vw, 80vw"
-              className="object-contain p-6"
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="object-contain p-2"
             />
           ) : (
             <div className="flex size-full items-center justify-center">

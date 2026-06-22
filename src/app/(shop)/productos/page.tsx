@@ -27,7 +27,7 @@ export default async function ProductosPage({
   const intro = categoria ? LINEAS_INTRO[categoria] : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-6 sm:px-6 lg:pb-20 lg:pt-8">
       {intro ? (
         <header className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
