@@ -11,13 +11,20 @@ export const revalidate = 3600;
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <TrustBar />
-      <WineLines />
-      <VinosPremiados />
-      <Historia />
-      <Distinciones />
-      <MapaBodegas />
+      {/* Hero + insights ocupan juntos una pantalla completa. */}
+      <div className="flex min-h-[100svh] flex-col">
+        <Hero />
+        <TrustBar />
+      </div>
+      {/* Las secciones y su contenido aparecen al scrollear vía las reglas
+          scroll-driven de globals.css (clase .landing-reveal). */}
+      <div className="landing-reveal">
+        <WineLines />
+        <VinosPremiados />
+        <Historia />
+        <Distinciones />
+        <MapaBodegas />
+      </div>
     </>
   );
 }

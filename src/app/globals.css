@@ -154,6 +154,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: hidden;
   }
   html {
     @apply font-sans;
@@ -165,40 +166,87 @@
   }
 }
 
-/* ── Cosecha sutil (WineLines / CosechaBurst) ─────────────────────────────
-   Pocas hojas/partículas en tonos de marca que brotan apenas desde detrás de
-   la botella al hover. Tenue y contenido: acento editorial, no fuego artificial. */
-@keyframes cosecha-fly {
-  0% {
-    transform: translate(-50%, -50%) translate(0, 0) scale(0.4)
-      rotate(var(--rot, 0deg));
+/* ── Header transparente → sólido al scrollear, SIN JavaScript ──
+   Usa scroll-driven animations (animation-timeline: scroll()), soportado en
+   Chrome y Safari iOS modernos. El header arranca transparente sobre el Hero y
+   en los primeros 80px de scroll se vuelve sólido (bg-ink). Como es CSS puro,
+   funciona aunque el JS del cliente no corra. */
+@keyframes header-solidify {
+  to {
+    background-color: var(--ink);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 15px -3px color-mix(in oklch, var(--ink) 20%, transparent);
+  }
+}
+
+.site-header-hero {
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header-hero {
+    animation: header-solidify linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 90px;
+  }
+}
+
+/* Fallback para navegadores sin scroll-timeline: header siempre sólido (mejor
+   que quedar transparente para siempre sobre fondo claro). */
+@supports not (animation-timeline: scroll()) {
+  .site-header-hero {
+    background-color: var(--ink);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 15px -3px color-mix(in oklch, var(--ink) 20%, transparent);
+  }
+}
+
+/* ── Aparición al scrollear de TODO el contenido de la landing, SIN JavaScript ──
+   Cada título, párrafo, imagen y tarjeta dentro de las secciones aparece con un
+   fade + leve subida cuando entra en el viewport. Usa animation-timeline: view()
+   (scroll-driven animations CSS), soportado en Chrome y Safari iOS modernos. */
+@keyframes content-reveal {
+  from {
     opacity: 0;
+    transform: translateY(28px);
   }
-  100% {
-    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1)
-      rotate(var(--rot, 0deg));
-    opacity: var(--max-op, 0.6);
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.cosecha-particula {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0.4);
-  opacity: 0;
-}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Apuntamos a los bloques de contenido de cada sección: encabezados,
+       párrafos, imágenes, listas, botones y celdas de grilla. */
+    .landing-reveal h2,
+    .landing-reveal h3,
+    .landing-reveal > section p,
+    .landing-reveal img,
+    .landing-reveal figure,
+    .landing-reveal ul,
+    .landing-reveal a[class*="rounded"],
+    .landing-reveal [class*="grid-cols"] > * {
+      animation: content-reveal linear both;
+      /* Corre mientras el elemento entra por el borde inferior hasta quedar a
+         ~35% de la pantalla. */
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
 
-.group:hover .cosecha-particula {
-  animation: cosecha-fly 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--delay, 0ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .group:hover .cosecha-particula {
-    animation: none;
-    opacity: var(--max-op, 0.6);
-    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1)
-      rotate(var(--rot, 0deg));
+    /* No animar elementos posicionados (fondos decorativos, halos, velos), el
+       iframe del mapa, ni las secciones que ya traen su propia animación
+       (marcadas con data-no-reveal, p. ej. Vinos Premiados). */
+    .landing-reveal .absolute,
+    .landing-reveal [class*="absolute"],
+    .landing-reveal iframe,
+    .landing-reveal [aria-hidden="true"],
+    .landing-reveal [data-no-reveal],
+    .landing-reveal [data-no-reveal] * {
+      animation: none !important;
+    }
   }
 }
+

@@ -12,9 +12,7 @@ export const LINEAS_INTRO: Record<string, LineaIntro> = {
     titulo: "Línea Don Rosendo",
     lema: "La expresión más auténtica del terroir.",
     parrafos: [
-      "Don Rosendo es el gaucho de la viña: el hombre de la tierra que conoce cada surco, cada piedra y cada viento que baja de los Andes. Esa figura honesta y arraigada inspira cada botella.",
-      "Con raíces que se remontan a principios del siglo XIX, es una compañía independiente con una profunda tradición familiar y una historia agrícola construida generación tras generación.",
-      "Nuestros vinos nacen al pie de la Cordillera, donde el agua de deshielo, el sol y la amplitud térmica de Luján de Cuyo, Agrelo y Perdriel le dan a cada cosecha un carácter inconfundible. Tradición y tecnología, custodiando cada barrica para que el vino llegue a tu copa con la tierra adentro.",
+      "Inspirada en el gaucho de la viña —honesto, arraigado, con la tierra adentro—, esta línea nace al pie de los Andes, donde el sol y la amplitud térmica de Luján de Cuyo le dan a cada cosecha un carácter inconfundible.",
     ],
   },
   "dona-fina": {

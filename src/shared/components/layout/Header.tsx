@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingBag } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 
 const NAV_IZQUIERDA = [
   { href: "/#vinos", label: "Nuestros Vinos" },
@@ -15,68 +15,70 @@ const NAV_DERECHA = [
   { href: "/#contacto", label: "Contacto" },
 ] as const;
 
+const NAV_TODOS = [...NAV_IZQUIERDA, ...NAV_DERECHA] as const;
+
 export function Header() {
-  // hayHero: solo la landing tiene un Hero a pantalla bajo el header. En el
-  // resto de las páginas el header debe ser sólido desde el inicio (y no flotar
-  // transparente sobre fondo claro).
-  const [hayHero, setHayHero] = useState(true);
-  const [scrolled, setScrolled] = useState(false);
+  // Solo la landing tiene Hero (el header flota transparente sobre él y se
+  // vuelve sólido al scrollear, vía CSS scroll-timeline en globals.css). En
+  // páginas internas no hay Hero → header sólido desde el inicio.
+  // Arrancamos en `false` (sólido) para que las páginas sin Hero NUNCA muestren
+  // un parpadeo transparente sobre fondo claro; el efecto activa solo si en el
+  // primer paint hay un [data-hero] en el DOM.
+  const [hayHero, setHayHero] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
-  useEffect(() => {
-    const hero = document.querySelector<HTMLElement>("[data-hero]");
-    setHayHero(!!hero);
-
-    const onScroll = () => {
-      // Sin Hero → siempre sólido. Con Hero → transparente hasta pasarlo.
-      if (!hero) {
-        setScrolled(true);
-        return;
-      }
-      setScrolled(window.scrollY > hero.offsetHeight - 64);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+  // useLayoutEffect corre antes del primer paint visible → sin parpadeo: en la
+  // landing arranca transparente, en las demás páginas arranca sólido.
+  const useIsoLayoutEffect =
+    typeof window !== "undefined" ? useLayoutEffect : useEffect;
+  useIsoLayoutEffect(() => {
+    setHayHero(!!document.querySelector("[data-hero]"));
   }, []);
-
-  // Con Hero: fixed (flota sobre el Hero). Sin Hero: sticky (reserva su espacio,
-  // así no tapa el contenido de la página).
-  const solido = scrolled || !hayHero;
 
   return (
     <header
-      className={`top-0 z-50 w-full text-ink-foreground transition-colors duration-300 ${
-        hayHero ? "fixed" : "sticky"
-      } ${
-        solido
-          ? "border-b border-white/10 bg-ink shadow-lg shadow-ink/20"
-          : "border-b border-transparent bg-transparent"
-      }`}
+      data-hero-header={hayHero ? "true" : undefined}
+      className={`top-0 z-50 w-full text-ink-foreground ${
+        hayHero ? "site-header-hero fixed" : "sticky border-b border-white/10 bg-ink shadow-lg shadow-ink/20"
+      } ${menuAbierto ? "!bg-ink" : ""}`}
     >
-      <div className="mx-auto grid h-16 w-full max-w-6xl grid-cols-3 items-center px-4 sm:px-6">
-        <nav
-          aria-label="Navegación izquierda"
-          className="hidden items-center gap-7 justify-self-start md:flex"
-        >
-          {NAV_IZQUIERDA.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-ink-foreground/75 transition-colors hover:text-gold"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:grid lg:grid-cols-3">
+        {/* Izquierda: nav (desktop) / hamburguesa (móvil) */}
+        <div className="flex items-center lg:justify-self-start">
+          <button
+            type="button"
+            onClick={() => setMenuAbierto((v) => !v)}
+            aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuAbierto}
+            className="inline-flex size-9 items-center justify-center rounded-md text-ink-foreground transition-colors hover:text-gold lg:hidden"
+          >
+            {menuAbierto ? (
+              <X className="size-5" aria-hidden />
+            ) : (
+              <Menu className="size-5" aria-hidden />
+            )}
+          </button>
+          <nav
+            aria-label="Navegación izquierda"
+            className="hidden items-center gap-7 lg:flex"
+          >
+            {NAV_IZQUIERDA.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm font-medium text-ink-foreground/75 transition-colors hover:text-gold"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
 
+        {/* Centro: logo */}
         <Link
           href="/"
           aria-label="Don Rosendo Wines — Inicio"
-          className="justify-self-center"
+          className="lg:justify-self-center"
         >
           <Image
             src="/logo.png"
@@ -84,14 +86,15 @@ export function Header() {
             width={314}
             height={58}
             priority
-            className="h-8 w-auto"
+            className="h-7 w-auto sm:h-8"
           />
         </Link>
 
-        <div className="flex items-center gap-7 justify-self-end">
+        {/* Derecha: nav (desktop) + carrito */}
+        <div className="flex items-center gap-7 lg:justify-self-end">
           <nav
             aria-label="Navegación derecha"
-            className="hidden items-center gap-7 md:flex"
+            className="hidden items-center gap-7 lg:flex"
           >
             {NAV_DERECHA.map((link) => (
               <Link
@@ -112,6 +115,28 @@ export function Header() {
           </Link>
         </div>
       </div>
+
+      {/* Menú desplegable móvil */}
+      {menuAbierto && (
+        <nav
+          aria-label="Navegación móvil"
+          className="border-t border-white/10 bg-ink lg:hidden"
+        >
+          <ul className="mx-auto flex w-full max-w-6xl flex-col px-4 py-2 sm:px-6">
+            {NAV_TODOS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  onClick={() => setMenuAbierto(false)}
+                  className="block py-3 text-base font-medium text-ink-foreground/85 transition-colors hover:text-gold"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

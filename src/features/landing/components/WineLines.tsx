@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { CosechaBurst, type ElementoCosecha } from "./CosechaBurst";
 
 type Linea = {
   nombre: string;
@@ -15,8 +14,6 @@ type Linea = {
   // Ajuste fino de tamaño para emparejar botellas con distinto encuadre
   // (clase Tailwind de escala/altura aplicada a la imagen).
   ajuste?: string;
-  // Elemento representativo que "explota" detrás de la botella al hover.
-  elemento: ElementoCosecha;
 };
 
 // Copy provisional por línea — refinar con la descripción real de cada gama.
@@ -30,7 +27,6 @@ const LINEAS: Linea[] = [
     imagen: "/botella-don-rosendo.png",
     // PNG muy alto/fino (284×1024): la botella ya llena el alto.
     ajuste: "scale-100",
-    elemento: "tierra",
   },
   {
     nombre: "Doña Fina",
@@ -41,7 +37,6 @@ const LINEAS: Linea[] = [
     imagen: "/botella-dona-fina.png",
     quitarFondo: true,
     ajuste: "scale-[1.06]",
-    elemento: "petalos",
   },
   {
     nombre: "Jamaaz",
@@ -52,7 +47,6 @@ const LINEAS: Linea[] = [
     imagen: "/botella-jamaaz.png",
     quitarFondo: true,
     ajuste: "scale-[1.04]",
-    elemento: "chispas",
   },
   {
     nombre: "Picabuey",
@@ -62,14 +56,31 @@ const LINEAS: Linea[] = [
       "Malbec Reserve fresco y genuino, con el espíritu de la tierra mendocina.",
     imagen: "/botella-picabuey.webp",
     ajuste: "scale-[1.02]",
-    elemento: "plumas",
   },
 ];
 
 export function WineLines() {
   return (
-    <section id="vinos" className="scroll-mt-16 bg-background">
-      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+    <section
+      id="vinos"
+      className="relative isolate overflow-hidden scroll-mt-16 bg-background"
+    >
+      {/* Fondo decorativo: viñedo a lápiz, en segundo plano y muy tenue,
+          para que no compita con las botellas. */}
+      <Image
+        src="/vinedo-lapiz-2.jpg"
+        alt=""
+        aria-hidden
+        fill
+        sizes="100vw"
+        className="pointer-events-none -z-10 object-cover object-left opacity-[0.13] mix-blend-multiply sm:object-contain sm:object-bottom"
+      />
+      {/* Degradado para desvanecer el dibujo contra el fondo de la sección. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-background/80 via-transparent to-background/80"
+      />
+      <div className="relative mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
         <div className="max-w-2xl">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
             Nuestros Vinos
@@ -83,21 +94,24 @@ export function WineLines() {
           </p>
         </div>
 
-        <div className="group/grid mt-16 grid items-end gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="group/grid mt-16 grid items-end gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-4">
           {LINEAS.map((linea) => (
             <Link
               key={linea.nombre}
               href={`/productos?categoria=${linea.slug}`}
-              className="group relative flex flex-col text-center transition-all duration-500 ease-out hover:z-20 group-hover/grid:opacity-45 hover:!opacity-100 hover:scale-[1.18]"
+              className="group relative flex flex-col text-center transition-all duration-500 ease-out hover:z-20 group-hover/grid:opacity-80 hover:!opacity-100 hover:scale-[1.08]"
             >
               <div className="relative h-80 w-full">
-                {/* Spotlight / halo tenue que se enciende detrás al hover */}
+                {/* Atmósfera de luz: halo cálido amplio + destello concentrado,
+                    se encienden al hover. Sin partículas — tono editorial. */}
                 <div
                   aria-hidden
-                  className="absolute inset-x-0 bottom-0 top-1/4 -z-10 rounded-full bg-[radial-gradient(60%_55%_at_50%_60%,var(--gold)_0%,transparent_70%)] opacity-0 blur-2xl transition-opacity duration-500 ease-out group-hover:opacity-25"
+                  className="absolute inset-0 -z-10 scale-90 rounded-full bg-[radial-gradient(50%_50%_at_50%_55%,var(--gold)_0%,transparent_70%)] opacity-0 blur-3xl transition-all duration-700 ease-out group-hover:scale-100 group-hover:opacity-30"
                 />
-                {/* Explosión del elemento representativo de la línea */}
-                <CosechaBurst tipo={linea.elemento} />
+                <div
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-1/4 top-1/3 -z-10 rounded-full bg-[radial-gradient(45%_60%_at_50%_50%,#fff6e0_0%,transparent_72%)] opacity-0 blur-2xl transition-opacity duration-700 ease-out group-hover:opacity-25"
+                />
                 {linea.imagen ? (
                   <Image
                     src={linea.imagen}
@@ -144,7 +158,7 @@ export function WineLines() {
           ))}
         </div>
 
-        <div className="mt-12 flex justify-center">
+        <div className="mt-20 flex justify-center">
           <Link
             href="/productos"
             className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-7 text-base font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"

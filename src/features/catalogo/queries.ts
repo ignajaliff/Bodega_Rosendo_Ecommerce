@@ -60,6 +60,52 @@ export async function getProductosPremiados(
   return data ?? [];
 }
 
+/** Otros vinos para recomendar: misma línea si se pasa, excluyendo el actual.
+ *  Completa con otros productos si no alcanza el límite. */
+export async function getRecomendados(opts: {
+  excluirSlug: string;
+  categoriaId?: string | null;
+  limite?: number;
+}): Promise<ProductoConLinea[]> {
+  const supabase = createPublicClient();
+  const limite = opts.limite ?? 4;
+
+  let query = supabase
+    .from("productos")
+    .select(SELECT_PRODUCTO)
+    .eq("activo", true)
+    .neq("slug", opts.excluirSlug);
+
+  if (opts.categoriaId) query = query.eq("categoria_id", opts.categoriaId);
+
+  const { data } = await query
+    .order("premiado", { ascending: false })
+    .limit(limite)
+    .returns<ProductoConLinea[]>();
+
+  let recs = data ?? [];
+
+  // Si no alcanza (poca variedad en la línea), completar con otros vinos.
+  if (recs.length < limite) {
+    const yaSlugs = new Set([opts.excluirSlug, ...recs.map((r) => r.slug)]);
+    const { data: extra } = await supabase
+      .from("productos")
+      .select(SELECT_PRODUCTO)
+      .eq("activo", true)
+      .limit(limite + 4)
+      .returns<ProductoConLinea[]>();
+    for (const p of extra ?? []) {
+      if (recs.length >= limite) break;
+      if (!yaSlugs.has(p.slug)) {
+        recs.push(p);
+        yaSlugs.add(p.slug);
+      }
+    }
+  }
+
+  return recs.slice(0, limite);
+}
+
 /** Devuelve un producto activo por slug, o null si no existe. */
 export async function getProductoBySlug(
   slug: string

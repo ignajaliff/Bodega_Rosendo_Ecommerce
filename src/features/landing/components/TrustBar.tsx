@@ -10,14 +10,19 @@ const ITEMS = [
 export function TrustBar() {
   return (
     <section aria-label="Por qué elegirnos" className="border-b bg-card">
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-px overflow-hidden px-4 py-6 sm:px-6 lg:grid-cols-4">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-6 sm:gap-4 sm:px-6">
         {ITEMS.map(({ icon: Icon, label }) => (
           <div
             key={label}
-            className="flex items-center justify-center gap-3 px-2 py-3 text-center"
+            className="flex flex-1 items-center justify-center gap-1.5 px-1 py-1 text-center sm:gap-3 sm:px-2 sm:py-3"
           >
-            <Icon className="size-5 shrink-0 text-primary" aria-hidden />
-            <span className="text-sm font-medium text-foreground">{label}</span>
+            <Icon
+              className="size-4 shrink-0 text-primary sm:size-5"
+              aria-hidden
+            />
+            <span className="text-[0.65rem] font-medium leading-tight text-foreground sm:text-sm">
+              {label}
+            </span>
           </div>
         ))}
       </div>

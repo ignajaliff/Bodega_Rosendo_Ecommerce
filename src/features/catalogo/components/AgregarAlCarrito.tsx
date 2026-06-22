@@ -9,12 +9,10 @@ type AgregarAlCarritoProps = {
 
 export function AgregarAlCarrito({ stock }: AgregarAlCarritoProps) {
   const [cantidad, setCantidad] = useState(1);
-  const [agregado, setAgregado] = useState(false);
   const sinStock = stock <= 0;
 
   function cambiar(delta: number) {
     setCantidad((c) => Math.min(Math.max(1, c + delta), Math.max(1, stock)));
-    setAgregado(false);
   }
 
   if (sinStock) {
@@ -54,19 +52,12 @@ export function AgregarAlCarrito({ stock }: AgregarAlCarritoProps) {
 
         <button
           type="button"
-          onClick={() => setAgregado(true)}
           className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
         >
           <ShoppingBag className="size-4" aria-hidden />
           Agregar al carrito
         </button>
       </div>
-
-      {agregado && (
-        <p className="text-sm text-muted-foreground">
-          Agregado (demo). El carrito y el checkout llegan en el próximo módulo.
-        </p>
-      )}
     </div>
   );
 }

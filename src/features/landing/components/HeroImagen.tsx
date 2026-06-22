@@ -6,13 +6,13 @@ import Image from "next/image";
 export function HeroImagen() {
   return (
     <Image
-      src="/hero-jinete.jpg"
-      alt="Jinete criollo a caballo al pie de la Cordillera de los Andes"
+      src="/hero-gaucho-vinedo.jpg"
+      alt="Gaucho en el viñedo al pie de la Cordillera de los Andes"
       fill
       priority
       quality={90}
       sizes="100vw"
-      className="absolute inset-0 -z-10 object-cover object-[70%_center] brightness-110"
+      className="absolute inset-0 -z-10 object-cover object-[20%_center] brightness-110 sm:object-[35%_center]"
     />
   );
 }

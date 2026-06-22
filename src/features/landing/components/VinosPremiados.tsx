@@ -46,7 +46,11 @@ const VINOS: Vino[] = [
 
 export function VinosPremiados() {
   return (
-    <section id="premiados" className="scroll-mt-16 bg-secondary/40">
+    <section
+      id="premiados"
+      data-no-reveal
+      className="scroll-mt-16 bg-secondary/40"
+    >
       <div className="mx-auto w-full max-w-6xl px-4 pt-20 sm:px-6 lg:pt-28">
         <div className="max-w-2xl">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
