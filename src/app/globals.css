@@ -154,7 +154,22 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Red de seguridad contra desbordes horizontales en móvil.
+       Se declara solo en `body` (NO en `html`): si estuviera en los dos, `body`
+       pasaría a ser contenedor de scroll y rompería el `position: sticky` del
+       Header. Con la regla solo acá, el valor se propaga al viewport. */
     overflow-x: hidden;
+  }
+
+  /* `clip` es mejor que `hidden`: `hidden` convierte al elemento en contenedor
+     de scroll y varios motores móviles todavía permiten paneár lateralmente con
+     el dedo. `clip` recorta de verdad. Va en `@supports` aparte y no como
+     segunda declaración dentro de `body` porque Lightning CSS descarta la
+     declaración pisada al minificar y nos quedábamos sin fallback. */
+  @supports (overflow-x: clip) {
+    body {
+      overflow-x: clip;
+    }
   }
   html {
     @apply font-sans;

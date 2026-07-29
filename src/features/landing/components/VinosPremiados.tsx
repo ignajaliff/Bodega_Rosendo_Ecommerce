@@ -49,7 +49,12 @@ export function VinosPremiados() {
     <section
       id="premiados"
       data-no-reveal
-      className="scroll-mt-16 bg-secondary/40"
+      // `overflow-x-clip`: las tarjetas entran desplazadas en X (ver VinoScroll)
+      // y, hasta que el observer las activa, sobresalen a la derecha del
+      // viewport. Sin recortar acá, eso habilitaba scroll horizontal en móvil.
+      // `clip` y no `hidden` para no crear un contenedor de scroll ni recortar
+      // en el eje Y (el halo dorado de la botella se desborda a propósito).
+      className="scroll-mt-16 overflow-x-clip bg-secondary/40"
     >
       <div className="mx-auto w-full max-w-6xl px-4 pt-20 sm:px-6 lg:pt-28">
         <div className="max-w-2xl">
