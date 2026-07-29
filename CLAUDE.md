@@ -74,13 +74,37 @@ npm run lint         → linter
 
 ---
 
+## Deploy — CapRover (Docker)
+
+Archivos en la raíz: `captain-definition` (schemaVersion 2 → `./Dockerfile`), `Dockerfile`
+(multi-stage `deps → builder → runner`, `node:22-alpine`) y `.dockerignore`.
+`next.config.ts` usa `output: "standalone"`.
+
+* **Container HTTP Port en CapRover: `3000`** (la imagen expone 3000, no 80).
+* Las `NEXT_PUBLIC_*` se incrustan en el bundle durante `next build`, así que se
+  declaran como `ARG` en el Dockerfile; CapRover pasa las Environment Variables de
+  la app como `--build-arg`.
+* **En modo demo el build NO necesita Supabase** (el catálogo es hardcodeado), así
+  que alcanza con `NEXT_PUBLIC_SITE_URL`. Cuando se reactive Supabase,
+  `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` vuelven a ser
+  obligatorias en build-time, porque el catálogo prerenderiza contra la base
+  (`generateStaticParams` + `revalidate = 3600`).
+* Variables a cargar en CapRover → App Configs → Environment Variables:
+  `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_SITE_URL` (dominio real) y —cuando vuelva
+  Supabase— `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  `SUPABASE_SECRET_KEY`.
+* El contenedor corre como usuario `nextjs` (no root) y `.next/cache` queda escribible
+  para el caché de ISR. El caché es efímero: se pierde en cada redeploy (esperable).
+
+---
+
 ## Módulos del sistema
 
 | Módulo | Estado | Tablas Supabase | Notas |
 |--------|--------|-----------------|-------|
 | Landing | UI lista | — | Hero, TrustBar, Líneas, Historia, Distinciones (+2 videos YT), Vinos Premiados, CTA final, Footer |
 | Auth | DB lista (sin UI) | user_roles | Tabla + RLS + tiene_rol + handle_new_user creados; falta login/signup |
-| Catálogo | UI lista | productos, categorias | `/productos` (listado+filtro) y `/productos/[slug]` (ISR+JSON-LD) con datos de ejemplo |
+| Catálogo | UI lista (modo demo) | — (hardcodeado) | `/productos` y `/productos/[slug]` funcionando con 2 vinos ficticios de `src/data/catalogo-demo.ts` |
 | Carrito | Pendiente | — | estado de cliente; hoy `AgregarAlCarrito` es demo |
 | Checkout / Pagos | Pendiente | ordenes, items_orden | Mercado Pago |
 | Admin | Pendiente | — | protegido por rol |
@@ -89,7 +113,27 @@ Estados: `Pendiente` / `En desarrollo` / `UI lista` / `Completo`
 
 ---
 
-## Base de datos — Tablas creadas
+## ⚠️ Modo demo — Supabase deshabilitado (2026-07-28)
+
+Para poder mostrar el sistema sin base de datos, el catálogo se alimenta de datos
+**ficticios hardcodeados**:
+
+* `src/data/catalogo-demo.ts` — 4 líneas + **2 vinos inventados** (Cumbre Nevada,
+  Viento Zonda). Precios, puntajes y notas de cata son inventados.
+* `src/features/catalogo/queries.ts` — mismas firmas que la versión con Supabase
+  (siguen siendo `async` y devuelven `Categoria` / `ProductoConLinea`), pero leen
+  del archivo demo. **Las páginas no se tocaron.**
+* `getProductos()` **ignora el filtro por categoría a propósito**: cualquier
+  `?categoria=` muestra los mismos 2 vinos, así ninguna línea queda vacía.
+* Los clientes de Supabase (`client.ts`, `server.ts`, `public.ts`) siguen en el
+  repo pero **nadie los importa en runtime**. `types.ts` solo usa un `import type`.
+
+**Para volver a Supabase**: recuperar `queries.ts` del commit `ed08546` y borrar
+`src/data/catalogo-demo.ts`. La sección de abajo describe el schema a recrear.
+
+---
+
+## Base de datos — Tablas creadas (a recrear: el proyecto fue borrado)
 
 ```
 - user_roles  → id (FK auth.users), nombre, rol (admin/gerente/cliente), RLS: lee solo su fila
@@ -151,17 +195,17 @@ Proyecto Supabase: `vgihdaincgpkglgbwtxe` (Bodega Don Rosendo, sa-east-1).
 
 ## Estado actual del desarrollo
 
-**Última sesión**: 2026-06-17
-**Próximo paso**: reemplazar datos/fotos de ejemplo por reales (vía futuro admin) y construir el módulo Carrito; luego auth (login) y checkout con Mercado Pago.
+**Última sesión**: 2026-07-28
+**Próximo paso**: deployar la demo en CapRover. Después: recrear el proyecto Supabase y revertir el modo demo; luego Carrito, auth y checkout con Mercado Pago.
 
 **Lo que está funcionando**:
 * Proyecto Next.js 16 + Tailwind v4 + shadcn/ui; estructura según `rules.txt`
 * Design system de marca en `globals.css` (paleta vino/Andes vía tokens)
 * **Landing completa** (`/`): Hero, TrustBar, WineLines, Historia (video), Distinciones (2 videos YT), VinosPremiados, CtaFinal, Footer. Header con logo centrado y nav a los costados.
-* **Catálogo funcionando**: `/productos` (listado, header centrado, filtro por línea solo vía URL `?categoria=`, sin chips) y `/productos/[slug]` (detalle SSG + ISR 1h + JSON-LD + metadata). La landing (ISR 1h) tiene la sección Vinos Premiados **data-driven** (lee `premiado = true` de la DB y reusa `ProductoCard`).
-* **Línea Don Rosendo: 12 vinos reales** con imágenes propias en `/public/*.png` (barrel select, gran corte, special selection, varietal, oak, organic, espumante…). Las otras 3 líneas (Doña Fina, Jamaaz, Picabuey) siguen con 1 producto de ejemplo c/u y el label de la línea como imagen.
-* Supabase: clientes `browser` (`client.ts`), `server` (`server.ts`) y `public` (`public.ts`, sin cookies, para lecturas públicas/ISR). Tipos en `integrations/supabase/types.ts`.
-* DB: `user_roles`, `categorias`, `productos` con RLS endurecido (advisors en 0).
+* **Catálogo funcionando en modo demo, sin base de datos**: `/productos` (listado, filtro por línea vía URL `?categoria=`) y `/productos/[slug]` (detalle SSG + ISR 1h + JSON-LD + metadata), con los 2 vinos ficticios de `src/data/catalogo-demo.ts`. Las secciones VinosPremiados y WineLines de la landing ya eran hardcodeadas.
+* **`npm run build` pasa** (exit 0) y prerenderiza las 2 fichas. El output `standalone` se probó corriendo `node .next/standalone/server.js`: `/`, `/productos`, los filtros por línea y ambas fichas responden 200.
+* **Deploy CapRover listo**: `Dockerfile` + `captain-definition` + `.dockerignore` + `output: "standalone"`. Sin validar contra Docker real (no está instalado local).
+* Supabase: clientes `browser` (`client.ts`), `server` (`server.ts`) y `public` (`public.ts`) siguen en el repo pero **sin uso en runtime**. Tipos en `integrations/supabase/types.ts`.
 
 **Lo que está pendiente**:
 * Assets reales: foto del hero (la pintura) y fotos individuales de cada vino (hoy se usa el label de la línea como placeholder)
@@ -173,7 +217,20 @@ Proyecto Supabase: `vgihdaincgpkglgbwtxe` (Bodega Don Rosendo, sa-east-1).
 * Imágenes desde Supabase Storage → registrar dominio en `next.config.ts` (`images.remotePatterns`)
 
 **Problemas conocidos o deuda técnica**:
-* Ninguno
+* 🟡 **El proyecto Supabase `vgihdaincgpkglgbwtxe` ya no existe** (detectado 2026-07-28).
+  `vgihdaincgpkglgbwtxe.supabase.co` no resuelve por DNS y `list_projects` del MCP solo
+  devuelve `tesis` y `Kristalina`. **Mitigado con el modo demo** (catálogo hardcodeado),
+  así que el build y el deploy ya no dependen de la base. Para volver a producción real
+  hay que recrear el proyecto (tablas + RLS + seed), actualizar `.env.local` y las env
+  vars de CapRover, y revertir `queries.ts`.
+* Los 12 vinos reales de la línea Don Rosendo **ya no están en ninguna parte**: vivían en
+  la DB borrada. Las imágenes siguen en `public/`, pero nombres, precios y descripciones
+  hay que volver a cargarlos.
+* `/productos/<slug-inexistente>` renderiza el `not-found.tsx` correcto pero responde
+  **200 en vez de 404** (comportamiento de streaming de Next 16). Revisar antes de SEO.
+* El `.next` mezclado (build viejo + caché dev) provocó 404 en todas las rutas.
+  Si vuelve a pasar: parar el server → borrar `.next` → `npm run dev`.
+* Carpetas vacías sin usar en `src/app/`: `(admin)` y `api`.
 
 ---
 

@@ -1,0 +1,49 @@
+# Lo que NO se copia al contexto de build de Docker.
+# Mantenerlo alineado con .gitignore: acá se decide qué llega al servidor.
+
+# Dependencias y artefactos (se reinstalan/regeneran dentro de la imagen)
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Secretos: los valores reales los inyecta CapRover (App Configs → Env Vars)
+.env
+.env.*
+!.env.example
+
+# Git y herramientas
+.git
+.gitignore
+.claude
+.vscode
+.idea
+.vercel
+
+# Documentación y kit origen: no hacen falta para correr la app
+CLAUDE.md
+README.md
+ai-pmp
+KNOW - HOW NextJS Ecommerce
+
+# Assets fuente sueltos en la raíz (las copias usadas viven en public/)
+imagen_*
+Foto-de-Tapa-*.webp
+mapa_global*.html
+viñedo_*.jpg
+premiad*.jpg
+premiad*.png
+premio*.jpg
+granpremio*.png
+logo.png
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.DS_Store
+*.pem
