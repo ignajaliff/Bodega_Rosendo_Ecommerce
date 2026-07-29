@@ -18,10 +18,13 @@ const cormorant = Cormorant_Garamond({
   weight: ["500", "600", "700"],
 });
 
+// `||` y no `??`: en un build de Docker la variable puede llegar como cadena
+// VACÍA (no `undefined`) si el build-arg no se pasa, y `new URL("")` lanza
+// `TypeError: Invalid URL`, que rompe el build entero.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Don Rosendo Wines — Vinos auténticos del pie de los Andes",
     template: "%s | Don Rosendo Wines",

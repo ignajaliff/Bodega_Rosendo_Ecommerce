@@ -28,8 +28,12 @@ COPY . .
 # Cuando se reactive Supabase, `NEXT_PUBLIC_SUPABASE_URL` y
 # `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` vuelven a ser obligatorias acá, porque
 # el prerender del catálogo (generateStaticParams + ISR) consulta la base.
+#
+# OJO: `ENV VAR=$ARG` con el ARG sin pasar deja la variable como cadena VACÍA,
+# no sin definir. Por eso `NEXT_PUBLIC_SITE_URL` lleva un default válido: sin él,
+# `new URL("")` en el layout raíz rompía el build con "Invalid URL".
 ARG NEXT_PUBLIC_APP_NAME="Don Rosendo Wines"
-ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
